@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radar de Universidades - Trabajo Social</title>
+    
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js para el gráfico de Radar -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Lucide Icons para la iconografía -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Ocultar barra de desplazamiento para un look más limpio */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen p-4 md:p-8">
+
+    <header class="max-w-6xl mx-auto mb-8">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-2 tracking-tight">
+            Radar de Postgrados: Trabajo Social 🇪🇸
+        </h1>
+        <p class="text-slate-500 text-lg">
+            Análisis de universidades públicas (Excluyendo Madrid y Barcelona). 
+            Datos orientados a inserción laboral, vivienda y calidad de vida en HTML/JS puro.
+        </p>
+    </header>
+
+    <main class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Columna Izquierda: Lista de Universidades -->
+        <div class="lg:col-span-4 space-y-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="map-pin" class="text-blue-600"></i>
+                Destinos Disponibles <span id="total-unis" class="text-sm font-normal text-slate-500 ml-2"></span>
+            </h2>
+            
+            <!-- Contenedor dinámico de la lista lateral -->
+            <div id="sidebar-list" class="space-y-4 max-h-[700px] overflow-y-auto pr-2 pb-4">
+                <!-- Se inyectará por JS -->
+            </div>
+            
+            <!-- Nota informativa -->
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-6">
+                <h4 class="text-amber-800 font-bold text-sm mb-2 flex items-center gap-1">
+                    <i data-lucide="info" class="w-4 h-4"></i> Nota sobre fechas
+                </h4>
+                <p class="text-xs text-amber-700 leading-relaxed">
+                    Las universidades públicas abren plazas por "Fases". La Fase 1 (enero-marzo) suele estar pensada para <b>estudiantes extranjeros</b> que necesitan tiempo para visados. Es vital aplicar en esta primera fase.
+                </p>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Detalles de la Universidad -->
+        <div class="lg:col-span-8">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden h-full">
+                
+                <!-- Cabecera del Detalle -->
+                <div class="bg-gradient-to-r from-blue-900 to-indigo-800 p-6 md:p-8 text-white">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 mb-4 inline-block shadow-sm">
+                        Universidad Pública
+                    </span>
+                    <h2 id="uni-title" class="text-2xl md:text-3xl font-bold mb-2">Cargando...</h2>
+                    <h3 class="text-blue-200 flex items-center gap-2 font-medium">
+                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                        <span id="uni-master">Cargando máster...</span>
+                    </h3>
+                </div>
+
+                <div class="p-6 md:p-8">
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                        
+                        <!-- Textos de Detalles -->
+                        <div class="space-y-4">
+                            
+                            <div class="flex items-start gap-3">
+                                <div class="p-2 bg-slate-100 rounded-lg text-slate-600 shrink-0 mt-1">
+                                    <i data-lucide="calendar-days" class="w-[18px] h-[18px]"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-700 mb-1">Fechas de Aplicación</h4>
+                                    <p id="uni-dates" class="text-sm text-slate-600 leading-relaxed"></p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div class="p-2 bg-slate-100 rounded-lg text-slate-600 shrink-0 mt-1">
+                                    <i data-lucide="briefcase" class="w-[18px] h-[18px]"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-700 mb-1">Tasa de Empleo / Mercado</h4>
+                                    <p id="uni-employment" class="text-sm text-slate-600 leading-relaxed"></p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div class="p-2 bg-slate-100 rounded-lg text-slate-600 shrink-0 mt-1">
+                                    <i data-lucide="euro" class="w-[18px] h-[18px]"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-700 mb-1">Economía y Ambiente</h4>
+                                    <p id="uni-vibe" class="text-sm text-slate-600 leading-relaxed"></p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div class="p-2 bg-slate-100 rounded-lg text-slate-600 shrink-0 mt-1">
+                                    <i data-lucide="home" class="w-[18px] h-[18px]"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-700 mb-1">Situación de Vivienda</h4>
+                                    <p id="uni-housing" class="text-sm text-slate-600 leading-relaxed"></p>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Radar de Viabilidad (Gráfico) -->
+                        <div class="flex flex-col items-center justify-center bg-slate-50 rounded-2xl p-4 border border-slate-100 relative min-h-[300px]">
+                            <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">
+                                Radar de Viabilidad
+                            </h4>
+                            <p class="text-xs text-slate-400 mb-4 text-center">
+                                Valores más externos = Mejores condiciones.
+                            </p>
+                            <div class="w-full h-full relative" style="height: 250px;">
+                                <canvas id="radarChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pros y Contras -->
+                    <div class="mt-8 pt-8 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-emerald-50/50 rounded-xl p-5 border border-emerald-100">
+                            <h4 class="font-bold text-emerald-800 flex items-center gap-2 mb-4">
+                                <i data-lucide="thumbs-up" class="w-[18px] h-[18px]"></i> A favor
+                            </h4>
+                            <ul id="uni-pros" class="space-y-3">
+                                <!-- Se inyectará por JS -->
+                            </ul>
+                        </div>
+
+                        <div class="bg-rose-50/50 rounded-xl p-5 border border-rose-100">
+                            <h4 class="font-bold text-rose-800 flex items-center gap-2 mb-4">
+                                <i data-lucide="thumbs-down" class="w-[18px] h-[18px]"></i> En contra
+                            </h4>
+                            <ul id="uni-cons" class="space-y-3">
+                                <!-- Se inyectará por JS -->
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Estructura JSON con los datos ampliados a > 20 universidades
+        const universitiesData = [
+            // --- ANDALUCÍA ---
+            {
+                id: 'ugr-ps',
+                city: 'Granada',
+                region: 'Andalucía',
+                university: 'Universidad de Granada (UGR)',
+                master: 'Máster en Problemas Sociales: Dirección y Gestión de Programas Sociales',
+                dates: 'Fases: Fase 1 (Extranjeros): Ene-Mar. Fase 2: Jun-Jul. Fase 3: Sep.',
+                employmentRate: 'Media. Fuerte red de ONGs en Andalucía, pero tasa de paro general alta. Competencia elevada.',
+                economyVibe: 'Ambiente inmejorable. Gran ciudad universitaria, muy vibrante y con mucha población joven.',
+                housing: 'Accesible, pero hay que buscar pronto. Alquiler medio habitación: 250€-350€.',
+                pros: ['Costo de vida muy bajo', 'Ambiente universitario excepcional', 'Prestigio histórico'],
+                cons: ['Mercado laboral saturado', 'Calor extremo en verano'],
+                metrics: { vivienda: 8, empleo: 5, ambiente: 10, clima: 6, costo_vida: 9 }
+            },
+            {
+                id: 'us-psicologia',
+                city: 'Sevilla',
+                region: 'Andalucía',
+                university: 'Universidad de Sevilla (US)',
+                master: 'Máster en Psicología de la Intervención Social y Comunitaria',
+                dates: 'Fases DUA (Distrito Único Andaluz): Extranjeros suele ser a principios de año (Feb/Mar).',
+                employmentRate: 'Media. Gran ciudad con muchas entidades del tercer sector y servicios sociales, pero mucha población.',
+                economyVibe: 'Ciudad monumental, muy cálida y con muchísima vida en la calle.',
+                housing: 'Más caro que Granada, pero asequible comparado con Madrid. Alquiler habitación: 300€-450€.',
+                pros: ['Capital cultural y administrativa de Andalucía', 'Clima cálido en invierno', 'Buena conexión de transporte'],
+                cons: ['Muchísimo calor en verano', 'Vivienda encareciéndose'],
+                metrics: { vivienda: 6, empleo: 6, ambiente: 9, clima: 5, costo_vida: 7 }
+            },
+            {
+                id: 'upo-cs',
+                city: 'Sevilla',
+                region: 'Andalucía',
+                university: 'Universidad Pablo de Olavide (UPO)',
+                master: 'Máster en Ciencias Sociales e Intervención Social',
+                dates: 'Fases DUA (Distrito Único Andaluz): Enero-Marzo (Extranjeros).',
+                employmentRate: 'Media. Similar a la US. La UPO tiene un perfil muy orientado a las ciencias sociales.',
+                economyVibe: 'Campus moderno a las afueras de Sevilla, muy conectado por metro.',
+                housing: 'Mismas condiciones que Sevilla ciudad. Mucha oferta en barrios como Montequinto.',
+                pros: ['Universidad pequeña y moderna', 'Trato cercano', 'Campus verde'],
+                cons: ['Alejada del centro histórico', 'Altas temperaturas estivales'],
+                metrics: { vivienda: 6, empleo: 6, ambiente: 8, clima: 5, costo_vida: 7 }
+            },
+            {
+                id: 'uhu-investigacion',
+                city: 'Huelva',
+                region: 'Andalucía',
+                university: 'Universidad de Huelva (UHU)',
+                master: 'Máster en Investigación e Intervención en Trabajo Social',
+                dates: 'Fases DUA (Distrito Único Andaluz): Enero-Marzo (Extranjeros).',
+                employmentRate: 'Media-Baja. Provincia más pequeña, menor volumen de grandes ofertas, pero también menos competencia.',
+                economyVibe: 'Ciudad pequeña, muy tranquila, costera y con un costo de vida bajísimo.',
+                housing: 'Muy barato y fácil de conseguir. Alquiler habitación: 200€-280€.',
+                pros: ['Costo de vida extremadamente bajo', 'Cerca de la playa', 'Tranquilidad'],
+                cons: ['Menos oferta cultural/ocio que grandes capitales', 'Transporte público mejorable'],
+                metrics: { vivienda: 9, empleo: 4, ambiente: 6, clima: 8, costo_vida: 10 }
+            },
+            {
+                id: 'uja-dependencia',
+                city: 'Jaén',
+                region: 'Andalucía',
+                university: 'Universidad de Jaén (UJA)',
+                master: 'Máster en Dependencia e Igualdad en la Autonomía Personal',
+                dates: 'Fases DUA (Distrito Único Andaluz): Enero-Marzo (Extranjeros).',
+                employmentRate: 'Media. El sector de la dependencia y gerontología tiene bastante demanda debido al envejecimiento rural.',
+                economyVibe: 'Ciudad de interior, tranquila, rodeada de naturaleza (sierras).',
+                housing: 'Muy asequible. Alquiler habitación: 200€-250€.',
+                pros: ['Vivienda y vida muy baratas', 'Especialización (dependencia) con demanda', 'Naturaleza cercana'],
+                cons: ['Ciudad menos dinámica y conectada', 'Mercado laboral local limitado'],
+                metrics: { vivienda: 9, empleo: 5, ambiente: 5, clima: 7, costo_vida: 9 }
+            },
+            {
+                id: 'uma-igualdad',
+                city: 'Málaga',
+                region: 'Andalucía',
+                university: 'Universidad de Málaga (UMA)',
+                master: 'Máster en Igualdad y Género',
+                dates: 'Fases DUA (Distrito Único Andaluz): Enero-Marzo (Extranjeros).',
+                employmentRate: 'Media-Alta. Ciudad muy dinámica económicamente (polo tecnológico), aunque el sector social sigue los patrones andaluces.',
+                economyVibe: 'Muy internacional, cosmopolita, con mar y muchísima oferta cultural. Está de moda.',
+                housing: 'Difícil. Los precios se han disparado por el turismo y residentes extranjeros. Alquiler habitación: 400€-600€.',
+                pros: ['Ciudad vibrante y moderna', 'Excelente clima todo el año', 'Aeropuerto internacional enorme'],
+                cons: ['Vivienda muy cara y escasa', 'Masificación turística'],
+                metrics: { vivienda: 3, empleo: 7, ambiente: 9, clima: 10, costo_vida: 4 }
+            },
+
+            // --- COMUNIDAD VALENCIANA ---
+            {
+                id: 'uv-bienestar',
+                city: 'Valencia',
+                region: 'Comunidad Valenciana',
+                university: 'Universitat de València (UV)',
+                master: 'Máster en Bienestar Social: Intervención Individual, Familiar y Grupal',
+                dates: 'Fase 1: Febrero-Marzo (ideal extranjeros). Fase 2: Junio-Julio.',
+                employmentRate: 'Media-Alta. Gran dinamismo económico y red de servicios sociales consolidada.',
+                economyVibe: 'Cosmopolita, tamaño ideal, con playa. Gran calidad de vida.',
+                housing: 'Dificultad Media-Alta. Precios altos por demanda turística. Alquiler habitación: 350€-500€.',
+                pros: ['Equilibrio entre gran ciudad y calidad de vida', 'Clima mediterráneo', 'Buenas oportunidades'],
+                cons: ['Alquileres encarecidos', 'Humedad alta'],
+                metrics: { vivienda: 5, empleo: 7, ambiente: 9, clima: 9, costo_vida: 6 }
+            },
+            {
+                id: 'ua-sanitario',
+                city: 'Alicante',
+                region: 'Comunidad Valenciana',
+                university: 'Universidad de Alicante (UA)',
+                master: 'Máster Universitario en Trabajo Social en el Ámbito Sanitario',
+                dates: 'Preinscripción suele abrir entre Marzo y Junio.',
+                employmentRate: 'Media-Alta. El Trabajo Social Sanitario es una especialidad muy demandada y en crecimiento.',
+                economyVibe: 'Ciudad costera, clima excepcional, muy enfocada al sector servicios y turismo.',
+                housing: 'Moderada, pero subiendo. Alquiler habitación: 300€-400€.',
+                pros: ['Especialidad (sanitaria) con muchas salidas', 'Clima fantástico', 'Campus universitario muy bonito (San Vicente del Raspeig)'],
+                cons: ['Fuerte dependencia económica del turismo', 'Veranos calurosos y húmedos'],
+                metrics: { vivienda: 6, empleo: 8, ambiente: 8, clima: 10, costo_vida: 7 }
+            },
+            {
+                id: 'uji-paz',
+                city: 'Castellón de la Plana',
+                region: 'Comunidad Valenciana',
+                university: 'Universitat Jaume I (UJI)',
+                master: 'Máster en Estudios Internacionales de Paz, Conflictos y Desarrollo',
+                dates: 'Preinscripción entre Abril y Junio.',
+                employmentRate: 'Media. Es un máster muy internacional. Salidas en ONGs, cooperación y organismos internacionales.',
+                economyVibe: 'Ciudad pequeña, muy tranquila y manejable. Economía industrial/cerámica.',
+                housing: 'Asequible y relativamente fácil. Alquiler habitación: 250€-300€.',
+                pros: ['Programa muy reconocido internacionalmente', 'Ciudad tranquila y económica', 'Campus integrado'],
+                cons: ['Menos oferta de ocio', 'El máster tiene un enfoque más teórico/internacional que de intervención local directa'],
+                metrics: { vivienda: 8, empleo: 6, ambiente: 6, clima: 9, costo_vida: 8 }
+            },
+
+            // --- PAÍS VASCO Y NAVARRA ---
+            {
+                id: 'ehu-comunitario',
+                city: 'Bilbao / Vitoria',
+                region: 'País Vasco',
+                university: 'Universidad del País Vasco (UPV/EHU)',
+                master: 'Máster en Participación y Desarrollo Comunitario',
+                dates: 'Fase principal: Abril - Mayo. Extraordinaria: Jul - Sep.',
+                employmentRate: 'Alta. El País Vasco tiene un sistema de bienestar muy robusto. Más inversión pública.',
+                economyVibe: 'Alta calidad de vida, economía fuerte. Gastronomía top.',
+                housing: 'Dificultad Alta. Zona cara, aunque los sueldos acompañan. Alquiler habitación: 400€-550€.',
+                pros: ['El mejor mercado laboral para TS en España', 'Seguridad y servicios públicos', 'Cultura rica'],
+                cons: ['Costo de vida alto', 'Clima lluvioso (otoño/invierno)'],
+                metrics: { vivienda: 4, empleo: 9, ambiente: 7, clima: 3, costo_vida: 4 }
+            },
+            {
+                id: 'upna-intervencion',
+                city: 'Pamplona',
+                region: 'Navarra',
+                university: 'Universidad Pública de Navarra (UPNA)',
+                master: 'Máster en Intervención Social con Individuos, Familias y Grupos',
+                dates: 'Preinscripción suele ser entre Febrero (extranjeros) y Abril.',
+                employmentRate: 'Alta. Navarra, junto al País Vasco, tiene excelentes indicadores socioeconómicos y servicios sociales fuertes.',
+                economyVibe: 'Ciudad de tamaño medio, altísima calidad de vida, muy verde y limpia.',
+                housing: 'Moderada-Alta. Es una ciudad cara. Alquiler habitación: 350€-450€.',
+                pros: ['Entorno socioeconómico muy favorable', 'Ciudad muy segura y cuidada', 'Buenas oportunidades en intervención social'],
+                cons: ['Clima frío en invierno', 'Costo de vida general medio-alto'],
+                metrics: { vivienda: 5, empleo: 8, ambiente: 7, clima: 4, costo_vida: 5 }
+            },
+
+            // --- GALICIA ---
+            {
+                id: 'udc-politicas',
+                city: 'A Coruña / Ferrol',
+                region: 'Galicia',
+                university: 'Universidade da Coruña (UDC)',
+                master: 'Máster en Políticas Sociales e Intervención Sociocomunitaria',
+                dates: 'Primer plazo suele ser en Junio-Julio.',
+                employmentRate: 'Media. Hay necesidades sociales importantes por el envejecimiento poblacional en Galicia.',
+                economyVibe: 'Ciudad atlántica, con gran calidad de vida, paseo marítimo enorme y buena gastronomía.',
+                housing: 'Moderada. A Coruña ciudad se ha encarecido, Ferrol es más barato. Alquiler habitación (Coruña): 280€-400€.',
+                pros: ['Gente muy acogedora', 'Excelente gastronomía', 'Entorno natural espectacular'],
+                cons: ['Clima muy lluvioso', 'Economía menos dinámica que el eje mediterráneo'],
+                metrics: { vivienda: 6, empleo: 5, ambiente: 8, clima: 3, costo_vida: 7 }
+            },
+            {
+                id: 'uvigo-menores',
+                city: 'Vigo / Ourense',
+                region: 'Galicia',
+                university: 'Universidade de Vigo (UVigo)',
+                master: 'Máster en Menores en Situación de Desprotección y Conflicto Social',
+                dates: 'Primer plazo hacia Junio-Julio.',
+                employmentRate: 'Media. Especialidad concreta (menores) que suele tener demanda en centros de protección e instituciones.',
+                economyVibe: 'Vigo es la ciudad más industrial de Galicia, dinámica. Ourense es de interior, famosa por sus termas.',
+                housing: 'Moderada. Alquiler habitación (Vigo): 250€-350€.',
+                pros: ['Máster muy especializado', 'Vigo tiene mucha actividad económica', 'Costo de vida razonable'],
+                cons: ['Cuestas pronunciadas en Vigo', 'Clima atlántico húmedo'],
+                metrics: { vivienda: 7, empleo: 6, ambiente: 7, clima: 4, costo_vida: 7 }
+            },
+            {
+                id: 'usc-sanitario',
+                city: 'Santiago de Compostela',
+                region: 'Galicia',
+                university: 'Universidade de Santiago de Compostela (USC)',
+                master: 'Máster en Trabajo Social en el Ámbito Sanitario (Interuniversitario)',
+                dates: 'Preinscripción suele iniciar en Junio.',
+                employmentRate: 'Media-Alta (por ser sector sanitario). Santiago tiene un gran complejo hospitalario (CHUS).',
+                economyVibe: 'Ciudad universitaria por excelencia de Galicia, Patrimonio de la Humanidad, monumental.',
+                housing: 'Asequible pero con mucha demanda estudiantil, hay que buscar pronto. Alquiler habitación: 200€-300€.',
+                pros: ['Tradición universitaria enorme', 'Vida estudiantil y cultural', 'Ciudad preciosa'],
+                cons: ['Llueve muchísimos días al año', 'Ciudad pequeña'],
+                metrics: { vivienda: 8, empleo: 6, ambiente: 9, clima: 2, costo_vida: 8 }
+            },
+
+            // --- CASTILLA Y LEÓN ---
+            {
+                id: 'usal-servicios',
+                city: 'Salamanca',
+                region: 'Castilla y León',
+                university: 'Universidad de Salamanca (USAL)',
+                master: 'Máster en Servicios Públicos y Políticas Sociales',
+                dates: 'Preinscripción temprana: Marzo. Ordinaria: Jun - Jul.',
+                employmentRate: 'Media-Baja localmente. El máster enfoca a trabajo en ayuntamientos, diputaciones y sector rural.',
+                economyVibe: 'Ciudad monumental, pequeña, 100% enfocada al estudiante.',
+                housing: 'Muy fácil y barato. Alquiler medio habitación: 200€-300€.',
+                pros: ['Alquiler muy barato', 'Ciudad segura y transitable', 'Prestigio internacional de la USAL'],
+                cons: ['Pocas oportunidades post-máster en la propia ciudad', 'Inviernos largos y fríos'],
+                metrics: { vivienda: 9, empleo: 4, ambiente: 9, clima: 4, costo_vida: 9 }
+            },
+            {
+                id: 'unileon-investigacion',
+                city: 'León',
+                region: 'Castilla y León',
+                university: 'Universidad de León (UNILEON)',
+                master: 'Máster en Investigación en Ciencias Sociosanitarias',
+                dates: 'Preinscripción en Junio-Julio.',
+                employmentRate: 'Media-Baja. Región afectada por la despoblación, el enfoque es más hacia la investigación o sector sociosanitario rural.',
+                economyVibe: 'Ciudad histórica, muy tranquila, famosa por el Barrio Húmedo (tapas).',
+                housing: 'Muy barata y accesible. Alquiler habitación: 180€-250€.',
+                pros: ['Altísima seguridad', 'Vida muy barata', 'Calidad de vida tranquila'],
+                cons: ['Mercado laboral deprimido', 'Mucho frío en invierno'],
+                metrics: { vivienda: 10, empleo: 3, ambiente: 6, clima: 3, costo_vida: 10 }
+            },
+
+            // --- CASTILLA - LA MANCHA ---
+            {
+                id: 'uclm-sanitario',
+                city: 'Cuenca / Talavera / C. Real',
+                region: 'Castilla-La Mancha',
+                university: 'Universidad de Castilla-La Mancha (UCLM)',
+                master: 'Máster Interuniversitario en Trabajo Social en el Ámbito Sanitario',
+                dates: 'Preinscripción suele iniciar en primavera (Abril-Junio).',
+                employmentRate: 'Media. Especialidad con proyección, la UCLM tiene campus muy repartidos y orientados a la intervención territorial.',
+                economyVibe: 'Ciudades pequeñas o medianas, muy tranquilas y cercanas a Madrid (con ventaja en precios).',
+                housing: 'Muy asequible y fácil de encontrar. Alquiler habitación: 150€-250€.',
+                pros: ['Costo de vida de los más bajos de España', 'Trato muy personalizado', 'Buena conexión por AVE con otras regiones'],
+                cons: ['Ciudades con poca vida de gran metrópoli', 'Dependencia del mercado local'],
+                metrics: { vivienda: 10, empleo: 4, ambiente: 5, clima: 5, costo_vida: 10 }
+            },
+
+            // --- ARAGÓN Y LA RIOJA ---
+            {
+                id: 'unizar-gerontologia',
+                city: 'Zaragoza',
+                region: 'Aragón',
+                university: 'Universidad de Zaragoza (UNIZAR)',
+                master: 'Máster en Gerontología Social',
+                dates: 'Primera fase suele ser en Junio.',
+                employmentRate: 'Media-Alta. Zaragoza es un nodo logístico e industrial fuerte. Gran demanda en temas de envejecimiento.',
+                economyVibe: 'Gran ciudad, 5ª de España por población. Cómoda, llana y con buena economía.',
+                housing: 'Asequible para ser gran ciudad, aunque subiendo. Alquiler habitación: 250€-350€.',
+                pros: ['Gran ciudad con servicios, pero sin agobios', 'Muy bien conectada (AVE)', 'Especialidad gerontológica clave en España'],
+                cons: ['Clima muy extremo (mucho viento "Cierzo", frío en invierno, calor en verano)'],
+                metrics: { vivienda: 7, empleo: 7, ambiente: 7, clima: 4, costo_vida: 7 }
+            },
+            {
+                id: 'unirioja-sanitario',
+                city: 'Logroño',
+                region: 'La Rioja',
+                university: 'Universidad de La Rioja (UR)',
+                master: 'Máster en Trabajo Social en el Ámbito Sanitario (Interuniversitario)',
+                dates: 'Preinscripción entre Junio y Julio.',
+                employmentRate: 'Media. Región pequeña con buena calidad de vida y servicios sociosanitarios consolidados.',
+                economyVibe: 'Ciudad pequeña, muy agradable, famosa por el vino y la gastronomía (Calle Laurel).',
+                housing: 'Asequible. Alquiler habitación: 200€-300€.',
+                pros: ['Calidad de vida excepcional', 'Seguridad y tranquilidad', 'Tamaño perfecto para caminar'],
+                cons: ['Región pequeña con menos oferta laboral global', 'Invierno frío'],
+                metrics: { vivienda: 8, empleo: 5, ambiente: 7, clima: 5, costo_vida: 8 }
+            },
+
+            // --- EXTREMADURA ---
+            {
+                id: 'unex-gerontologia',
+                city: 'Badajoz / Cáceres',
+                region: 'Extremadura',
+                university: 'Universidad de Extremadura (UEx)',
+                master: 'Máster Universitario en Gerontología',
+                dates: 'Plazos de preinscripción en Junio-Julio.',
+                employmentRate: 'Media-Baja. Gran necesidad de atención a la tercera edad por el medio rural, pero el sector público es el principal empleador.',
+                economyVibe: 'Badajoz es más comercial/dinámica, Cáceres es muy patrimonial y universitaria.',
+                housing: 'Muy barato y accesible. Alquiler habitación: 150€-220€.',
+                pros: ['Espectacularmente barato para vivir', 'Entorno muy relajado y amable', 'Cáceres es Patrimonio de la Humanidad'],
+                cons: ['Comunidad con altas tasas de paro', 'Infraestructuras de transporte mejorables'],
+                metrics: { vivienda: 10, empleo: 3, ambiente: 6, clima: 6, costo_vida: 10 }
+            },
+
+            // --- ISLAS CANARIAS ---
+            {
+                id: 'ull-intervencion',
+                city: 'La Laguna (Tenerife)',
+                region: 'Canarias',
+                university: 'Universidad de La Laguna (ULL)',
+                master: 'Máster en Intervención Familiar / Políticas Sociales',
+                dates: 'Preinscripción temprana suele ser en Junio.',
+                employmentRate: 'Media. Canarias tiene alta dependencia del turismo, pero hay red de servicios sociales. Tasa de paro regional históricamente alta.',
+                economyVibe: 'La Laguna es la ciudad universitaria por excelencia de Canarias. Mucho ambiente y clima primaveral constante.',
+                housing: 'Moderada-Alta. El alquiler ha subido mucho por alquiler vacacional. Alquiler habitación: 300€-400€.',
+                pros: ['Clima envidiable todo el año (subtropical)', 'Cultura canaria acogedora', 'Buen ambiente universitario'],
+                cons: ['Insularidad (costo de viajar a península)', 'Vivienda encarecida últimamente'],
+                metrics: { vivienda: 5, empleo: 4, ambiente: 9, clima: 10, costo_vida: 6 }
+            }
+        ];
+
+        // Referencias al DOM
+        const sidebarList = document.getElementById('sidebar-list');
+        const elTitle = document.getElementById('uni-title');
+        const elMaster = document.getElementById('uni-master');
+        const elDates = document.getElementById('uni-dates');
+        const elEmployment = document.getElementById('uni-employment');
+        const elVibe = document.getElementById('uni-vibe');
+        const elHousing = document.getElementById('uni-housing');
+        const elPros = document.getElementById('uni-pros');
+        const elCons = document.getElementById('uni-cons');
+
+        let currentChart = null; // Para destruir el gráfico anterior al actualizar
+
+        function renderSidebar(selectedId) {
+            document.getElementById('total-unis').textContent = `(${universitiesData.length} opciones)`;
+            
+            sidebarList.innerHTML = universitiesData.map(uni => {
+                const isSelected = selectedId === uni.id;
+                const baseClasses = "w-full text-left transition-all duration-300 p-4 rounded-2xl border-2";
+                const stateClasses = isSelected 
+                    ? "border-blue-500 bg-blue-50 shadow-md transform scale-[1.02]" 
+                    : "border-transparent bg-white shadow hover:shadow-md hover:bg-slate-50";
+                
+                const badgeClasses = isSelected ? "bg-blue-100 text-blue-800" : "bg-orange-100 text-orange-800";
+
+                return `
+                    <button onclick="selectUni('${uni.id}')" class="${baseClasses} ${stateClasses}">
+                        <div class="flex flex-col gap-1 mb-2">
+                            <div class="flex justify-between items-start">
+                                <h3 class="font-bold text-md text-slate-900">${uni.city}</h3>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-bold ${badgeClasses}">
+                                    ${uni.region}
+                                </span>
+                            </div>
+                            <p class="text-xs font-semibold text-slate-500">${uni.university}</p>
+                        </div>
+                        <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed" title="${uni.master}">${uni.master}</p>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectUni(id) {
+            const uni = universitiesData.find(u => u.id === id);
+            
+            // Actualizar interfaz
+            renderSidebar(id);
+            
+            // Textos principales
+            elTitle.textContent = uni.university;
+            elMaster.textContent = uni.master;
+            elDates.textContent = uni.dates;
+            elEmployment.textContent = uni.employmentRate;
+            elVibe.textContent = uni.economyVibe;
+            elHousing.textContent = uni.housing;
+            
+            // Listas (Pros y Contras)
+            elPros.innerHTML = uni.pros.map(pro => 
+                `<li class="flex items-start gap-2 text-sm text-emerald-900">
+                    <span class="text-emerald-500 mt-1">•</span>${pro}
+                </li>`
+            ).join('');
+            
+            elCons.innerHTML = uni.cons.map(con => 
+                `<li class="flex items-start gap-2 text-sm text-rose-900">
+                    <span class="text-rose-500 mt-1">•</span>${con}
+                </li>`
+            ).join('');
+
+            // Actualizar Gráfico Radar de Chart.js
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            // Si ya existe un gráfico, lo destruimos para redibujarlo limpio
+            if (currentChart) {
+                currentChart.destroy();
+            }
+
+            currentChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Vivienda Asequible', 'Mercado Laboral', 'Ambiente', 'Buen Clima', 'Costo Vida Bajo'],
+                    datasets: [{
+                        label: uni.city,
+                        data: [
+                            uni.metrics.vivienda, 
+                            uni.metrics.empleo, 
+                            uni.metrics.ambiente, 
+                            uni.metrics.clima, 
+                            uni.metrics.costo_vida
+                        ],
+                        backgroundColor: 'rgba(59, 130, 246, 0.3)',
+                        borderColor: 'rgb(59, 130, 246)',
+                        pointBackgroundColor: 'rgb(59, 130, 246)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(59, 130, 246)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                            pointLabels: {
+                                font: { size: 11, weight: 'bold', family: "'Inter', sans-serif" },
+                                color: '#475569'
+                            },
+                            ticks: {
+                                display: false, // Ocultar números para un look más limpio como en Recharts
+                                min: 0,
+                                max: 10,
+                                stepSize: 2
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 10,
+                            titleFont: { size: 14, family: "'Inter', sans-serif" },
+                            bodyFont: { size: 13, family: "'Inter', sans-serif" }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Inicializar con la primera universidad
+        document.addEventListener('DOMContentLoaded', () => {
+            selectUni(universitiesData[0].id);
+            // Inicializar Iconos Lucide
+            lucide.createIcons();
+        });
+
+    </script>
+</body>
+</html>
